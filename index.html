@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎓 Graduation Countdown — Dire Dawa University, Software Engineering</title>
+<meta name="description" content="Live countdown to graduation day — Saturday, February 6, 2027. Dire Dawa University, Software Engineering.">
+<meta name="theme-color" content="#0b1e3a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎓 Graduation Countdown — Dire Dawa University">
+<meta property="og:description" content="Software Engineering graduation — Saturday, February 6, 2027. Days, hours, minutes and seconds to go!">
+<meta property="og:image" content="">
+<meta name="twitter:card" content="summary_large_image">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --navy:#0b1e3a; --navy2:#12294d; --gold:#d4af37; --gold2:#f2d57e;
+    --ink:#f7f3e8; --muted:#c9d2e3; --card:rgba(255,255,255,.08);
+    --border:rgba(212,175,55,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100svh;color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Ethiopic",sans-serif;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(212,175,55,.28), transparent 60%),
+      radial-gradient(700px 500px at 90% 110%, rgba(22,101,52,.35), transparent 60%),
+      linear-gradient(160deg,var(--navy),var(--navy2) 60%,#081630);
+    display:flex;flex-direction:column;align-items:center;
+    padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    overflow-x:hidden;text-align:center;
+  }
+  .tibeb{height:8px;width:min(560px,100%);border-radius:99px;margin-bottom:22px;
+    background:repeating-linear-gradient(45deg,#166534 0 14px,#d4af37 14px 28px,#b91c1c 28px 42px,#f7f3e8 42px 50px);
+    box-shadow:0 4px 18px rgba(0,0,0,.35)}
+  .cap{font-size:64px;line-height:1;animation:float 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+  h1{font-size:clamp(26px,6vw,44px);letter-spacing:.5px;margin-top:10px;
+     background:linear-gradient(90deg,var(--ink),var(--gold2),var(--ink));
+     -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--gold2);font-weight:700;font-size:clamp(16px,4vw,22px);margin-top:6px}
+  .amharic{color:var(--muted);margin-top:6px;font-size:15px}
+  .date{margin-top:14px;display:inline-block;padding:8px 16px;border:1px solid var(--border);
+        border-radius:99px;background:var(--card);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(560px,100%);margin-top:26px}
+  @media(max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .unit{background:var(--card);border:1px solid var(--border);border-radius:18px;
+        padding:18px 6px 14px;backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .num{font-size:clamp(34px,9vw,56px);font-weight:800;font-variant-numeric:tabular-nums;
+       color:#fff;line-height:1;display:inline-block}
+  .num.tick{animation:pop .45s ease}
+  @keyframes pop{0%{transform:translateY(-8px) scale(1.12);color:var(--gold2)}100%{transform:none}}
+  .label{margin-top:8px;text-transform:uppercase;letter-spacing:2px;font-size:11px;color:var(--muted)}
+  .progress-wrap{width:min(560px,100%);margin-top:26px}
+  .progress{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid var(--border)}
+  .bar{height:100%;width:0%;border-radius:99px;transition:width 1s linear;
+       background:linear-gradient(90deg,#166534,var(--gold),#b91c1c)}
+  .progress-text{margin-top:8px;color:var(--muted);font-size:13px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+  button{cursor:pointer;border:0;border-radius:99px;padding:13px 22px;font-size:15px;font-weight:700;
+         transition:transform .15s ease, box-shadow .15s ease}
+  button:active{transform:scale(.96)}
+  .share{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#231a02;box-shadow:0 8px 24px rgba(212,175,55,.35)}
+  .copy{background:var(--card);color:var(--ink);border:1px solid var(--border)}
+  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,80px);
+         background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;opacity:0;transition:.3s;z-index:5}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .celebrate{display:none;margin-top:26px;font-size:clamp(24px,6vw,38px);font-weight:800;color:var(--gold2)}
+  body.done .celebrate{display:block}
+  body.done .grid,body.done .progress-wrap{opacity:.35}
+  footer{margin-top:auto;padding-top:30px;color:var(--muted);font-size:13px}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:4}
+  @media(prefers-reduced-motion:reduce){.cap,.num.tick{animation:none}}
+</style>
+</head>
+<body>
+<div class="tibeb" aria-hidden="true"></div>
+<div class="cap" aria-hidden="true">🎓</div>
+<h1>Graduation Countdown</h1>
+<div class="sub">Dire Dawa University · Software Engineering</div>
+<div class="amharic">የምረቃ ቀን ቆጠራ · ድሬዳዋ ዩኒቨርሲቲ</div>
+<div class="date">📅 Saturday, February 6, 2027 · 9:00 AM</div>
+
+<div class="celebrate">🎉 Congratulations, Graduates! 🎉<br><span style="font-size:.55em">እንኳን ደስ አለዎት!</span></div>
+
+<main class="grid" aria-label="Time remaining until graduation">
+  <div class="unit"><span class="num" id="days">--</span><div class="label">Days</div></div>
+  <div class="unit"><span class="num" id="hours">--</span><div class="label">Hours</div></div>
+  <div class="unit"><span class="num" id="minutes">--</span><div class="label">Minutes</div></div>
+  <div class="unit"><span class="num" id="seconds">--</span><div class="label">Seconds</div></div>
+</main>
+
+<div class="progress-wrap">
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<div class="actions">
+  <button class="share" id="shareBtn">📤 Share to Telegram</button>
+  <button class="copy" id="copyBtn">🔗 Copy link</button>
+</div>
+
+<footer>Dire Dawa University · School of Computing · Software Engineering</footer>
+<div class="toast" id="toast">Link copied!</div>
+<canvas id="confetti"></canvas>
+
+<script>
+// ===== CONFIG — change graduation date/time here =====
+const CONFIG = {
+  // Saturday, February 6, 2027, 09:00 Africa/Addis_Ababa (UTC+3)
+  targetISO: "2027-02-06T09:00:00+03:00",
+  // Progress bar start (when countdown page was created)
+  startISO: "2026-12-31T00:00:00+03:00",
+  title: "🎓 Graduation Countdown — Dire Dawa University, Software Engineering — Saturday, February 6, 2027"
+};
+// =====================================================
+
+const target = new Date(CONFIG.targetISO).getTime();
+const start = new Date(CONFIG.startISO).getTime();
+const els = { days:daysEl(), hours:el("hours"), minutes:el("minutes"), seconds:el("seconds") };
+function el(id){ return document.getElementById(id); }
+function daysEl(){ return el("days"); }
+let celebrated = false;
+
+function setNum(node, value){
+  const text = String(value).padStart(2,"0");
+  if(node.textContent !== text){
+    node.textContent = text;
+    node.classList.remove("tick"); void node.offsetWidth; node.classList.add("tick");
+  }
+}
+function remaining(now){
+  const diff = target - now;
+  if(diff <= 0) return {done:true, days:0,hours:0,minutes:0,seconds:0};
+  return { done:false,
+    days: Math.floor(diff/86400000),
+    hours: Math.floor(diff/3600000)%24,
+    minutes: Math.floor(diff/60000)%60,
+    seconds: Math.floor(diff/1000)%60 };
+}
+function tick(){
+  const now = Date.now();
+  const r = remaining(now);
+  setNum(els.days, r.days); setNum(els.hours, r.hours);
+  setNum(els.minutes, r.minutes); setNum(els.seconds, r.seconds);
+  const pct = Math.min(100, Math.max(0, (now-start)/(target-start)*100));
+  el("bar").style.width = pct.toFixed(2)+"%";
+  el("progressText").textContent = r.done
+    ? "Graduation day is here!"
+    : pct.toFixed(1)+"% of the wait is done — "+r.days+" day"+(r.days===1?"":"s")+" to go!";
+  if(r.done && !celebrated){ celebrated=true; document.body.classList.add("done"); confetti(); }
+}
+tick(); setInterval(tick, 1000);
+
+// Share
+function pageUrl(){ return location.href.split("#")[0]; }
+el("shareBtn").addEventListener("click", () => {
+  const url = "https://t.me/share/url?url="+encodeURIComponent(pageUrl())+"&text="+encodeURIComponent(CONFIG.title);
+  if(window.Telegram?.WebApp?.openTelegramLink) Telegram.WebApp.openTelegramLink(url);
+  else window.open(url, "_blank");
+});
+el("copyBtn").addEventListener("click", async () => {
+  try{ await navigator.clipboard.writeText(pageUrl()); }
+  catch(e){ prompt("Copy this link:", pageUrl()); return; }
+  const t = el("toast"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 2200);
+});
+
+// Telegram Mini App integration (graceful fallback in normal browsers)
+if(window.Telegram?.WebApp){
+  const tg = Telegram.WebApp;
+  tg.ready(); tg.expand();
+  try{ tg.setHeaderColor("#0b1e3a"); tg.setBackgroundColor("#0b1e3a"); }catch(e){}
+}
+
+// Confetti (no library)
+function confetti(){
+  const c = el("confetti"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const colors = ["#d4af37","#166534","#b91c1c","#ffffff","#f2d57e"];
+  const parts = Array.from({length:180},()=>({
+    x:Math.random()*c.width, y:-20-Math.random()*c.height*.5,
+    w:6+Math.random()*8, h:8+Math.random()*10,
+    vy:2+Math.random()*3.5, vx:-1.5+Math.random()*3,
+    rot:Math.random()*Math.PI, vr:-.1+Math.random()*.2,
+    color:colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0,0,c.width,c.height);
+    for(const p of parts){
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    if(t-t0 < 6000) requestAnimationFrame(frame); else ctx.clearRect(0,0,c.width,c.height);
+  })(t0);
+}
+</script>
+</body>
+</html>
