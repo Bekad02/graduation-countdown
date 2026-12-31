@@ -16,3 +16,23 @@ To change the date/time: edit `CONFIG.targetISO` at the top of the `<script>` in
    - `/mybots` → your bot → **Bot Settings → Menu Button → Configure menu button** → paste the countdown URL, title e.g. “🎓 Countdown”.
    - Add the bot to the group; members tap the menu button to open the countdown as a Mini App.
    - Alternative: BotFather → `/newapp` to register it as a Mini App with a `t.me/yourbot/app` link you can pin.
+
+## Telegram bot (pinned countdown, auto-updated daily)
+
+Serverless functions in `api/` (same Vercel project as the page):
+- `api/telegram.js` — webhook: `/countdown`, `/start`, `/help`, `/pin` (group admin: posts + pins countdown)
+- `api/update.js` — Vercel Cron daily 03:00 UTC (06:00 EAT) edits the pinned message(s)
+- `api/_countdown.js` — shared target date/text/helpers
+
+### Setup
+1. Create bot with @BotFather (`/newbot`). Keep the token private — never paste it in chat or commit it.
+2. In Vercel → project → Settings → Environment Variables (Production) set:
+   `TELEGRAM_BOT_TOKEN` (from BotFather), `TELEGRAM_WEBHOOK_SECRET` (any long random text you invent),
+   `CRON_SECRET` (any long random text). Redeploy.
+3. Set the webhook (replace placeholders, run locally — do not commit the token):
+   `curl "https://api.telegram.org/bot<TOKEN>/setWebhook" -d "url=https://ddu-graduation-countdown.vercel.app/api/telegram" -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>" -d 'allowed_updates=["message","my_chat_member"]'`
+4. Add the bot to the group, make it admin with **Pin messages**, send `/pin`.
+   The bot replies with `PINNED_MESSAGES=<chatId>:<messageId>` — set that env var in Vercel and redeploy.
+   (Multiple groups: comma-separate pairs. Alternative: `CHAT_IDS` + `PINNED_MESSAGE_IDS` parallel lists.)
+5. Daily cron then edits the pinned message automatically. Test: open `/api/update` with the cron secret,
+   or send `/countdown` in the group.
